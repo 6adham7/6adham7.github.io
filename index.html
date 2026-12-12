@@ -90,7 +90,7 @@ p{color:var(--muted);max-width:60ch;margin-bottom:1em}
 .daw canvas{display:block;width:100%}
 
 .note{font-size:.8rem;margin-top:14px}
-.card,.cc,.steps div{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;transition-delay:calc(var(--i,0)*90ms),calc(var(--i,0)*90ms),0s,0s}
+.card,.cc,.steps div,.pr{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s;transition-delay:calc(var(--i,0)*90ms),calc(var(--i,0)*90ms),0s,0s}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-top:32px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .card[hidden]{display:none}
@@ -127,6 +127,16 @@ p{color:var(--muted);max-width:60ch;margin-bottom:1em}
 .art .tg{z-index:3}
 .art[aria-busy=true]::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:2px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;z-index:4;pointer-events:none}
 @keyframes sp{to{transform:rotate(360deg)}}
+.cur{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card);margin-top:6px}
+.cur button{border:0;background:none;color:var(--muted);font:600 .82rem var(--font);padding:8px 20px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.cur button:hover{color:#fff}
+.cur button[aria-pressed=true]{background:#fff;color:#000}
+.prs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:28px}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px;display:flex;flex-direction:column;gap:6px}
+.pr:hover{border-color:#4a4a4a}
+.pr b{font-size:clamp(2.2rem,4.4vw,3rem);font-weight:800;letter-spacing:-.04em;line-height:1;margin-bottom:10px;overflow-wrap:anywhere;transition:opacity .15s}
+.pr h3{font-size:1.05rem;font-weight:700;letter-spacing:-.01em}
+.pr p{margin:0;font-size:.92rem;line-height:1.55}
 .lk{margin-top:14px;align-self:flex-start;padding:8px 16px;font-size:.8rem}
 .more{margin-top:26px}
 .ab{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:start;margin-top:8px}
@@ -189,7 +199,7 @@ footer a:hover{color:#fff}
   <a class="logo" href="#home" aria-label="6art7">
     <span class="w liq" id="lw"><span class="L" style="--d:.1s">6</span><span class="L" style="--d:.45s">a</span><span class="L" style="--d:.8s">r</span><span class="L" style="--d:1.15s">t</span><span class="L" style="--d:1.5s;--f:#c01530">7</span><i class="dp" style="--x:8%;--h:12px;--d2:.9s"></i><i class="dp" style="--x:30%;--h:22px;--wd:4px;--d2:1.3s"></i><i class="dp" style="--x:52%;--h:9px;--d2:1.6s"></i><i class="dp" style="--x:70%;--h:16px;--d2:2s"></i><i class="dp" style="--x:90%;--h:28px;--wd:4px;--d2:1.1s"></i></span>
   </a>
-  <div class="nr" id="menu"><a href="#studio">Process</a><a href="#work">Work</a><a href="#about">About</a><a class="btn btn-p" href="#contact">Contact</a></div>
+  <div class="nr" id="menu"><a href="#studio">Process</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#about">About</a><a class="btn btn-p" href="#contact">Contact</a></div>
   <button class="mb" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 </nav>
 
@@ -220,6 +230,20 @@ footer a:hover{color:#fff}
   <div class="more" id="more"></div>
 </section>
 
+<section id="pricing">
+  <div class="eyebrow rv">Pricing</div>
+  <h2 class="rv">SFX Pricing</h2>
+  <div class="cur rv" role="group" aria-label="Choose currency"><button type="button" data-cur="usd" aria-pressed="true">USD</button><button type="button" data-cur="robux" aria-pressed="false">Robux</button></div>
+  <div class="prs">
+    <div class="pr rv"><b data-usd="5">$5+</b><h3>Misc / UI etc</h3><p>Quick, clean sounds.</p></div>
+    <div class="pr rv" style="--i:1"><b data-usd="10">$10+</b><h3>Abilities / Skills / Combat</h3><p>Better sounding layered sounds, designed by me.</p></div>
+    <div class="pr rv" style="--i:2"><b data-usd="25">$25+</b><h3>Cutscenes / Trailers</h3></div>
+  </div>
+  <p class="rv note">Prices vary based on length and complexity.</p>
+  <p class="rv note" id="rate" hidden></p>
+  <div class="rv" style="margin-top:22px"><a class="btn btn-p" data-l="discord">Order on Discord</a></div>
+</section>
+
 <section id="about">
   <div class="eyebrow rv">About</div>
   <h2 class="rv">Hi, I'm 6art7.</h2>
@@ -242,7 +266,7 @@ footer a:hover{color:#fff}
   <h2 class="rv">Let's work together</h2>
   <p class="rv">Tell me about your game and the sounds you need. Discord is the fastest way to reach me.</p>
   <div class="ct">
-    <div class="cc rv" style="--i:1"><small>Discord</small><b data-t="discordName"></b><div><a class="btn btn-p" data-l="discord">Open Discord</a><button class="btn btn-s" data-copy="discordName">Copy username</button></div></div>
+    <div class="cc rv" style="--i:1"><small>Discord</small><b data-t="discord"></b><div><a class="btn btn-p" data-l="discord">Join the server</a><button class="btn btn-s" data-copy="discord">Copy link</button></div></div>
   </div>
 </section>
 </main>
@@ -250,8 +274,8 @@ footer a:hover{color:#fff}
 <footer>
   <div class="fc">
     <div><div class="brand">6art7</div><small>SFX sound design for games.</small></div>
-    <div class="fn"><a href="#studio">Process</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-    <div class="fs"><a data-l="youtube">YouTube</a><a data-l="discord">Discord</a><a data-l="x">X</a></div>
+    <div class="fn"><a href="#studio">Process</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+    <div class="fs"><a data-l="youtube">YouTube</a><a data-l="x">X</a></div>
   </div>
   <small class="cp">© 2026 6art7. All rights reserved.</small>
 </footer>
@@ -278,10 +302,10 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&nr.classList.contains('open')
 matchMedia('(min-width:701px)').addEventListener('change',e=>{if(e.matches)tgm(false)});
 
 /* ===== EDIT YOUR DISCORD + SOCIAL LINKS HERE (all links on the site use these) ===== */
-const LINKS={discord:'https://discord.gg/YOUR_INVITE',discordName:'your_discord_username',youtube:'https://www.youtube.com/@YOUR_CHANNEL',x:'https://x.com/YOUR_HANDLE'};
+const LINKS={discord:'https://discord.gg/9gpHJgXFwH',youtube:'https://www.youtube.com/@6art7',x:'https://x.com/6art77'};
 const safeUrl=u=>/^\s*(javascript|data|vbscript):/i.test(u||'')?'':(u||'');
 document.querySelectorAll('[data-l]').forEach(a=>{const v=safeUrl(LINKS[a.dataset.l]);if(!v){a.removeAttribute('href');return}a.href=v;a.target='_blank';a.rel='noopener noreferrer'});
-document.querySelectorAll('[data-t]').forEach(e=>e.textContent=LINKS[e.dataset.t]);
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=(LINKS[e.dataset.t]||'').replace(/^https?:\/\//,''));
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(LINKS[b.dataset.copy]);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>b.textContent=o,1400)});
 
 /* ===== EDIT YOUR PROJECTS HERE =====
@@ -447,6 +471,26 @@ cv.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefaul
 new ResizeObserver(()=>{cancelAnimationFrame(rb);rb=requestAnimationFrame(build)}).observe(cv.parentElement);build();
 new IntersectionObserver(es=>{inView=es[0].isIntersecting;sync()},{rootMargin:'100px'}).observe(cv);
 document.addEventListener('visibilitychange',sync);
+
+/* ===== CURRENCY SWITCH (USD / Robux) ===== */
+const DEVEX_RATE=0.0038;   /* USD per Earned Robux = Roblox's standard DevEx rate. Change this if Roblox updates it. */
+const MARKETPLACE_FEE=0;   /* set to 0.3 to also cover Roblox's 30% marketplace cut: Robux = USD / rate / (1 - fee) */
+const ROUND_TO=5;          /* Robux prices are rounded UP to the nearest 5 */
+const toRobux=usd=>Math.ceil(usd/DEVEX_RATE/(1-MARKETPLACE_FEE)/ROUND_TO)*ROUND_TO;
+(function(){
+ const bs=[...document.querySelectorAll('.cur button')],ps=[...document.querySelectorAll('.pr b[data-usd]')],note=document.getElementById('rate');
+ const fmt=(u,c)=>c=='robux'?'R$'+toRobux(u).toLocaleString('en-US')+'+':'$'+u+'+';
+ note.textContent='Robux prices are converted from USD at the Roblox DevEx rate ($'+DEVEX_RATE+' per Robux).';
+ function set(c,anim){
+  bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur==c));
+  ps.forEach(e=>{const u=+e.dataset.usd;if(anim&&!RM){e.style.opacity=0;setTimeout(()=>{e.textContent=fmt(u,c);e.style.opacity=1},150)}else e.textContent=fmt(u,c)});
+  note.hidden=c!='robux';
+  try{localStorage.setItem('6art7-cur',c)}catch(e){}
+ }
+ bs.forEach(b=>b.onclick=()=>set(b.dataset.cur,true));
+ let c0='usd';try{c0=localStorage.getItem('6art7-cur')=='robux'?'robux':'usd'}catch(e){}
+ set(c0,false);
+})();
 </script>
 </body>
 </html>
