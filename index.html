@@ -147,6 +147,10 @@ p{color:var(--muted);max-width:60ch;margin-bottom:1em}
 .vmenu button:hover,.vmenu button:focus-visible{background:#ffffff1f}
 .vmenu button[aria-checked=true]::after{content:"✓"}
 @media(max-width:420px){.vc{gap:2px;padding:28px 8px 8px}.vt{font-size:.7rem}}
+.art.blocked .vbig{display:none}
+.vfb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7}
+.yl{align-self:flex-start;font-size:.82rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s}
+.yl:hover{color:#fff}
 .lk{margin-top:14px;align-self:flex-start;padding:8px 16px;font-size:.8rem}
 .more{margin-top:26px}
 .ab{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:start;margin-top:8px}
@@ -337,13 +341,14 @@ const I={play:'<svg viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z"/></svg>',paus
 /* Videos are NOT loaded at page start (preload=none). Metadata loads when a card is hovered/focused, the file streams when played.
    Only one video plays at a time, and a video pauses when scrolled out of view. */
 const vis=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio<.2&&e.target._pause)e.target._pause()}),{threshold:[0,.2]});
+document.addEventListener('securitypolicyviolation',e=>{if(/youtube/.test(e.blockedURI||'')&&cur.fb){const f=cur.fb;cur.fb=null;f()}});
 PROJECTS.forEach((p,i)=>{
  const el=document.createElement('article');el.className='card rv';el.style.setProperty('--i',i%3);
  const g=`radial-gradient(circle at ${(25+i*23)%90}% ${(30+i*17)%80}%,#ffffff1f,#0000 55%),repeating-linear-gradient(90deg,#ffffff0b 0 2px,#0000 2px 10px),linear-gradient(${120+i*40}deg,#151515,#040404)`;
  const srcs=(Array.isArray(p.video)?p.video:(p.video?[{label:'',src:p.video}]:[])).map(o=>({label:String(o.label||''),src:safeUrl(o.src)})).filter(o=>o.src);
  const yt0=ytId(p.youtube),yt=/^[A-Za-z0-9_-]{11}$/.test(yt0)?yt0:'';
  const src=yt?'':(srcs.length?srcs[0].src:''),post=safeUrl(p.poster),lk=safeUrl(p.link),nm=esc(p.name);
- el.innerHTML=`<div class="art"${src?` tabindex="0" role="group" aria-label="Video player: ${nm}"`:''}><i style="background:${g}"></i><em>${String(i+1).padStart(2,'0')}</em>${yt?`<img class="ytp" src="${esc(post||'https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg')}" alt="">`:''}${p.tag?`<span class="tg">${esc(p.tag)}</span>`:''}<button class="vbig" type="button" aria-label="Play ${nm}"${src||yt?'':' disabled'}>${I.play}</button>${src?`<div class="vc"><button class="vp" type="button" aria-label="Play">${I.play}</button><div class="vs" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="vb"><u></u></span></div><span class="vt">0:00 / --:--</span><button class="vm" type="button" aria-label="Mute">${I.vol}</button><input class="vv" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"><button class="vg" type="button" aria-label="Settings" aria-haspopup="true" aria-expanded="false">${I.gear}</button><button class="vz" type="button" aria-label="Fullscreen">${I.fs}</button></div>`:(yt?'':'<span class="vmsg">Add a YouTube link or MP4 in PROJECTS</span>')}</div><div class="cb"><b>${nm}</b><p>${esc(p.desc)}</p>${lk?`<a class="btn btn-s lk" href="${esc(lk)}" target="_blank" rel="noopener noreferrer">View project</a>`:''}</div>`;
+ el.innerHTML=`<div class="art"${src?` tabindex="0" role="group" aria-label="Video player: ${nm}"`:''}><i style="background:${g}"></i><em>${String(i+1).padStart(2,'0')}</em>${yt?`<img class="ytp" src="${esc(post||'https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg')}" alt="">`:''}${p.tag?`<span class="tg">${esc(p.tag)}</span>`:''}<button class="vbig" type="button" aria-label="Play ${nm}"${src||yt?'':' disabled'}>${I.play}</button>${src?`<div class="vc"><button class="vp" type="button" aria-label="Play">${I.play}</button><div class="vs" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="vb"><u></u></span></div><span class="vt">0:00 / --:--</span><button class="vm" type="button" aria-label="Mute">${I.vol}</button><input class="vv" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"><button class="vg" type="button" aria-label="Settings" aria-haspopup="true" aria-expanded="false">${I.gear}</button><button class="vz" type="button" aria-label="Fullscreen">${I.fs}</button></div>`:(yt?'':'<span class="vmsg">Add a YouTube link or MP4 in PROJECTS</span>')}</div><div class="cb"><b>${nm}</b><p>${esc(p.desc)}</p>${yt?`<a class="yl" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>`:''}${lk?`<a class="btn btn-s lk" href="${esc(lk)}" target="_blank" rel="noopener noreferrer">View project</a>`:''}</div>`;
  const art=el.querySelector('.art');
  if(src){
   const v=document.createElement('video');v.preload='none';v.setAttribute('playsinline','');v.setAttribute('aria-label',p.name);v.src=src;
@@ -406,10 +411,11 @@ PROJECTS.forEach((p,i)=>{
   const bp=art.querySelector('.vbig');
   const stop=()=>{const f=art.querySelector('iframe');if(f)f.remove();art.classList.remove('pl')};
   bp.onclick=()=>{if(cur.y)cur.y();if(cur.v){cur.v.pause();cur.v=null}cur.y=stop;
-   const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
+   cur.fb=()=>{stop();art.classList.add('blocked');art.insertAdjacentHTML('beforeend','<a class="btn btn-p vfb" href="https://www.youtube.com/watch?v='+yt+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a><span class="vmsg" role="status">Embedded playback is blocked on this page.</span>')};
+   const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1'+(location.protocol.indexOf('http')==0?'&origin='+encodeURIComponent(location.origin):'');
    f.title=p.name+' (YouTube video)';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
    art.appendChild(f);art.classList.add('pl')};
-  el._pause=()=>{const f=art.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com')};
+  el._pause=()=>{const f=art.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube.com')};
  }
  grid.appendChild(el);io.observe(el);vis.observe(el)});
 const LIM=6;
