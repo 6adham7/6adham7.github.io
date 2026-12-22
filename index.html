@@ -148,7 +148,9 @@ p{color:var(--muted);max-width:60ch;margin-bottom:1em}
 .vmenu button[aria-checked=true]::after{content:"✓"}
 @media(max-width:420px){.vc{gap:2px;padding:28px 8px 8px}.vt{font-size:.7rem}}
 .art.blocked .vbig{display:none}
-.vfb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7}
+.vfb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;white-space:nowrap;width:max-content}
+.art.blocked img{opacity:.35}
+.art.blocked .vmsg{top:calc(50% + 40px);color:#fff;font-size:.8rem}
 .yl{align-self:flex-start;font-size:.82rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s}
 .yl:hover{color:#fff}
 .lk{margin-top:14px;align-self:flex-start;padding:8px 16px;font-size:.8rem}
@@ -247,11 +249,11 @@ footer a:hover{color:#fff}
 <section id="pricing">
   <div class="eyebrow rv">Pricing</div>
   <h2 class="rv">SFX Pricing</h2>
-  <div class="cur rv" role="group" aria-label="Choose currency"><button type="button" data-cur="robux" aria-pressed="true">Robux</button><button type="button" data-cur="usd" aria-pressed="false">USD</button></div>
+  <div class="cur rv" role="group" aria-label="Choose currency"><button type="button" data-cur="usd" aria-pressed="true">USD</button><button type="button" data-cur="robux" aria-pressed="false">Robux</button></div>
   <div class="prs">
-    <div class="pr rv"><b data-usd="5" data-rbx="1850">R$1,850+</b><h3>Miscellaneous / UI / General SFX</h3><p>Quick, clean sounds.</p></div>
-    <div class="pr rv" style="--i:1"><b data-usd="10" data-rbx="3700">R$3,700+</b><h3>Abilities / Skills / Combat</h3><p>Better sounding layered sounds, designed by me.</p></div>
-    <div class="pr rv" style="--i:2"><b data-usd="25" data-rbx="9250">R$9,250+</b><h3>Cutscenes / Trailers</h3></div>
+    <div class="pr rv"><b data-usd="5" data-rbx="1850">$5+</b><h3>Miscellaneous / UI / General SFX</h3><p>Quick, clean sounds.</p></div>
+    <div class="pr rv" style="--i:1"><b data-usd="10" data-rbx="3700">$10+</b><h3>Abilities / Skills / Combat</h3><p>Better sounding layered sounds, designed by me.</p></div>
+    <div class="pr rv" style="--i:2"><b data-usd="25" data-rbx="9250">$25+</b><h3>Cutscenes / Trailers</h3></div>
   </div>
   <p class="rv note">The final price depends on length and complexity. Tell me what you need and I'll give you a clear quote.</p>
   <p class="rv note" id="rate" hidden>Robux prices don't include Roblox's gamepass fee.</p>
@@ -341,7 +343,7 @@ const I={play:'<svg viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z"/></svg>',paus
 /* Videos are NOT loaded at page start (preload=none). Metadata loads when a card is hovered/focused, the file streams when played.
    Only one video plays at a time, and a video pauses when scrolled out of view. */
 const vis=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio<.2&&e.target._pause)e.target._pause()}),{threshold:[0,.2]});
-document.addEventListener('securitypolicyviolation',e=>{if(/youtube/.test(e.blockedURI||'')&&cur.fb){const f=cur.fb;cur.fb=null;f()}});
+document.addEventListener('securitypolicyviolation',e=>{if(/youtube/.test(e.blockedURI||'')&&cur.fb)cur.fb()});
 PROJECTS.forEach((p,i)=>{
  const el=document.createElement('article');el.className='card rv';el.style.setProperty('--i',i%3);
  const g=`radial-gradient(circle at ${(25+i*23)%90}% ${(30+i*17)%80}%,#ffffff1f,#0000 55%),repeating-linear-gradient(90deg,#ffffff0b 0 2px,#0000 2px 10px),linear-gradient(${120+i*40}deg,#151515,#040404)`;
@@ -411,11 +413,15 @@ PROJECTS.forEach((p,i)=>{
   const bp=art.querySelector('.vbig');
   const stop=()=>{const f=art.querySelector('iframe');if(f)f.remove();art.classList.remove('pl')};
   bp.onclick=()=>{if(cur.y)cur.y();if(cur.v){cur.v.pause();cur.v=null}cur.y=stop;
-   cur.fb=()=>{stop();art.classList.add('blocked');art.insertAdjacentHTML('beforeend','<a class="btn btn-p vfb" href="https://www.youtube.com/watch?v='+yt+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a><span class="vmsg" role="status">Embedded playback is blocked on this page.</span>')};
-   const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1'+(location.protocol.indexOf('http')==0?'&origin='+encodeURIComponent(location.origin):'');
-   f.title=p.name+' (YouTube video)';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
-   art.appendChild(f);art.classList.add('pl')};
-  el._pause=()=>{const f=art.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube.com')};
+   const hosts=['https://www.youtube.com','https://www.youtube-nocookie.com'];let hi=0;
+   const load=()=>{const o=art.querySelector('iframe');if(o)o.remove();
+    const f=document.createElement('iframe');f.src=hosts[hi]+'/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1'+(location.protocol.indexOf('http')==0?'&origin='+encodeURIComponent(location.origin):'');
+    f.title=p.name+' (YouTube video)';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+    art.appendChild(f);art.classList.add('pl')};
+   /* if this page blocks one YouTube address, try the other; if both are blocked, show a plain link */
+   cur.fb=()=>{if(hi<hosts.length-1){hi++;load()}else{cur.fb=null;stop();art.classList.add('blocked');art.insertAdjacentHTML('beforeend','<a class="btn btn-p vfb" href="https://www.youtube.com/watch?v='+yt+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a><span class="vmsg" role="status">Embedded playback is blocked on this page.</span>')}};
+   load()};
+  el._pause=()=>{const f=art.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'*')};
  }
  grid.appendChild(el);io.observe(el);vis.observe(el)});
 const LIM=6;
@@ -525,10 +531,10 @@ document.addEventListener('visibilitychange',sync);
   bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur==c));
   ps.forEach(e=>{if(anim&&!RM){e.style.opacity=0;setTimeout(()=>{e.textContent=fmt(e,c);e.style.opacity=1},150)}else e.textContent=fmt(e,c)});
   note.hidden=c!='robux';
-  try{localStorage.setItem('6art7-cur',c)}catch(e){}
  }
- bs.forEach(b=>b.onclick=()=>set(b.dataset.cur,true));
- let c0='robux';try{c0=localStorage.getItem('6art7-cur')=='usd'?'usd':'robux'}catch(e){}
+ const DEFAULT_CUR='usd'; /* which one shows first: 'usd' or 'robux' */
+ bs.forEach(b=>b.onclick=()=>{set(b.dataset.cur,true);try{localStorage.setItem('6art7-cur2',b.dataset.cur)}catch(e){}});
+ let c0=DEFAULT_CUR;try{const sv=localStorage.getItem('6art7-cur2');if(sv=='usd'||sv=='robux')c0=sv}catch(e){}
  set(c0,false);
 })();
 </script>
